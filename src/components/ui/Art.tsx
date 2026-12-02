@@ -11,7 +11,7 @@ export const artwork = {
 export function Art({ name, className = "" }: { name: keyof typeof artwork; className?: string }) {
   const { Scene, label } = artwork[name];
   return (
-    <div className={`art art-in ${className}`}>
+    <div className={`art art-in ${className}`} data-scroll data-tilt>
       <Scene label={label} />
     </div>
   );

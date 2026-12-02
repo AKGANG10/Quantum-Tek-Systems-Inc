@@ -81,7 +81,11 @@ export function ContactForm({ initialType = "" }: { initialType?: string }) {
   if (status === "success") {
     return (
       <div ref={result} tabIndex={-1} role="status" className="rounded-[24px] bg-[#e8f6ee] p-8 outline-none">
-        <h2 className="h2 text-navy">Your message is on its way.</h2>
+        <svg viewBox="0 0 64 64" width="64" height="64" className="success-mark" fill="none" stroke="#0a6b3d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="18" pathLength={1} />
+          <path d="m20 33 9 9 16-19" pathLength={1} />
+        </svg>
+        <h2 className="h2 mt-5 text-navy">Your message is on its way.</h2>
         <p className="mt-4 text-slate">We sent it to our team at {site.email}. We will reply to the email address you gave.</p>
         <button type="button" className="btn btn-outline mt-7" onClick={() => setStatus("idle")}>
           Send another message
@@ -169,6 +173,7 @@ export function ContactForm({ initialType = "" }: { initialType?: string }) {
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <button type="submit" className="btn btn-primary" disabled={status === "submitting"}>
+          {status === "submitting" && <span className="spinner" aria-hidden="true" />}
           {status === "submitting" ? "Sending..." : status === "error" ? "Try again" : "Send message"}
           <span className="tail" aria-hidden="true" />
         </button>

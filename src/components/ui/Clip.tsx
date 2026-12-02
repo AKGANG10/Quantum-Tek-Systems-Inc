@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clips, type ClipName } from "@/data/media";
+import { MOTION_EVENT, motionOff } from "@/lib/motion";
 
 /** A short silent clip. It loads and plays only on screen, and anyone can pause it. */
 export function Clip({ name, className = "" }: { name: ClipName; className?: string }) {
@@ -14,7 +15,7 @@ export function Clip({ name, className = "" }: { name: ClipName; className?: str
     const el = video.current;
     if (!el) return;
     const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) stopped.current = true;
+    if (saver || motionOff()) stopped.current = true;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting && !stopped.current) el.play().catch(() => {});
@@ -23,7 +24,15 @@ export function Clip({ name, className = "" }: { name: ClipName; className?: str
       { threshold: 0.25 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    const onMotion = () => {
+      stopped.current = motionOff();
+      if (stopped.current) el.pause();
+    };
+    window.addEventListener(MOTION_EVENT, onMotion);
+    return () => {
+      io.disconnect();
+      window.removeEventListener(MOTION_EVENT, onMotion);
+    };
   }, []);
 
   const toggle = () => {
@@ -35,7 +44,7 @@ export function Clip({ name, className = "" }: { name: ClipName; className?: str
   };
 
   return (
-    <div className={`art on-dark ${className}`}>
+    <div className={`art art-in on-dark ${className}`}>
       <video
         ref={video}
         className="size-full object-cover"

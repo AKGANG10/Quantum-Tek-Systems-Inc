@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { PageHero } from "@/components/sections/PageHero";
 import { ButtonLink } from "@/components/ui/Button";
+import { Icon, isIcon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Tail } from "@/components/ui/Tail";
 import { industries } from "@/data/industries";
@@ -24,7 +25,8 @@ export default function IndustriesPage() {
             <ul className="flex flex-wrap gap-2">
               {industries.map((i) => (
                 <li key={i.slug}>
-                  <a href={`#${i.slug}`} className="inline-flex min-h-11 items-center rounded-xl border border-[#9fb0d3] px-4 font-bold text-navy hover:border-blue hover:text-blue">
+                  <a href={`#${i.slug}`} className="chip" data-ripple>
+                    {isIcon(i.slug) && <Icon name={i.slug} className="size-5" />}
                     {i.name}
                   </a>
                 </li>
@@ -35,13 +37,18 @@ export default function IndustriesPage() {
           <div className="mt-10">
             {industries.map((i) => (
               <section key={i.slug} id={i.slug} aria-labelledby={`${i.slug}-title`} className="grid gap-8 border-t border-line py-14 lg:grid-cols-[1.2fr_1fr] lg:gap-20 lg:py-20">
-                <div>
+                <div className="reveal-left">
+                  {isIcon(i.slug) && (
+                    <span className="icon-tile icon-draw mb-6 size-18">
+                      <Icon name={i.slug} className="size-9" />
+                    </span>
+                  )}
                   <h2 id={`${i.slug}-title`} className="h1 text-navy">
                     {i.name}
                   </h2>
                   <p className="lead measure mt-5 text-slate">{i.intro}</p>
                 </div>
-                <div className="grid gap-7">
+                <div className="reveal-right grid gap-7">
                   <div>
                     <h3 className="h3 text-navy">Common problems</h3>
                     <ul className="ticks mt-3 grid gap-2 text-slate">

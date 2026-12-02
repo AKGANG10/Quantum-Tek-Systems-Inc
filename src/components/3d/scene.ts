@@ -28,7 +28,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { buildFormation, formations, seeded, type Block, type Formation } from "./formations";
+import { buildFormation, formations, roundedSquare, seeded, type Block, type Formation } from "./formations";
 
 export type StageTarget = { formation: Formation; x: number; y: number; scale: number; dim: number };
 type Options = { canvas: HTMLCanvasElement; low: boolean; still: boolean };
@@ -127,6 +127,30 @@ export function createScene({ canvas, low, still }: Options) {
   ];
   rings.forEach((r) => root.add(r));
 
+  const glow = glowTexture();
+
+  // Comets that run along the rings. Each one is a short row of points that fades toward its end.
+  const tailLength = low ? 10 : 18;
+  const ringPaths = [
+    { half: 2.08, comets: 2, speed: 0.07 },
+    { half: 2.45, comets: 2, speed: -0.05 },
+    { half: 2.81, comets: low ? 1 : 3, speed: 0.04 },
+  ];
+  const comets = ringPaths.map(({ comets: n }, k) => {
+    const colors = new Float32Array(n * tailLength * 3);
+    for (let i = 0; i < n * tailLength; i++) {
+      const fade = (1 - (i % tailLength) / tailLength) ** 2;
+      tint.copy(CYAN).multiplyScalar(fade).toArray(colors, i * 3);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new BufferAttribute(new Float32Array(n * tailLength * 3), 3));
+    geo.setAttribute("color", new BufferAttribute(colors, 3));
+    const points = new Points(geo, new PointsMaterial({ map: glow, vertexColors: true, size: 0.26, transparent: true, blending: AdditiveBlending, depthWrite: false }));
+    points.frustumCulled = false;
+    rings[k].add(points);
+    return points;
+  });
+
   // Links between blocks
   const pairs = low ? 90 : 170;
   const linkIndex: [number, number][] = [];
@@ -153,7 +177,6 @@ export function createScene({ canvas, low, still }: Options) {
   root.add(links);
 
   // Pulses that travel along the links
-  const glow = glowTexture();
   const pulses = low ? 18 : 42;
   const pulsePos = new Float32Array(pulses * 3);
   const pulseGeo = new BufferGeometry();
@@ -186,6 +209,8 @@ export function createScene({ canvas, low, still }: Options) {
   let target: StageTarget = { formation: "core", x: 0, y: 0, scale: 1, dim: 1 };
   const pose = { x: 0, y: 0, scale: 1, linkAlpha: 0, ringAlpha: 1, tiltX: 0.32 };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  const scroll = { goal: 0, now: 0 };
+  let shock = 0;
   let snap = true;
   let aspect = 1;
   let time = 0;
@@ -200,6 +225,8 @@ export function createScene({ canvas, low, still }: Options) {
   function step(dt: number) {
     time += dt;
     const goal = sets[target.formation];
+    shock = snap ? 0 : shock * Math.exp(-dt * 2.1);
+    const front = (time * 1.15) % 7;
     for (let i = 0; i < count; i++) {
       const n = now[i];
       const g = goal[i];
@@ -209,10 +236,13 @@ export function createScene({ canvas, low, still }: Options) {
       n.z += (g.z - n.z) * k;
       n.s += (g.s - n.s) * k;
       const drift = target.formation === "scatter" ? 0.14 : 0.018;
-      dummy.position.set(n.x + Math.sin(time * 0.6 + i) * drift, n.y + Math.cos(time * 0.5 + i * 1.7) * drift, n.z);
+      const push = 1 + shock * lag[i] * 1.5;
+      dummy.position.set((n.x + Math.sin(time * 0.6 + i) * drift) * push, (n.y + Math.cos(time * 0.5 + i * 1.7) * drift) * push, n.z * push);
       const loose = target.formation === "scatter" ? 1 : 0;
-      dummy.rotation.set(loose * spin[i] * (1 + time * 0.16), loose * spin[i] * (1.4 + time * 0.12), 0);
-      dummy.scale.setScalar(Math.max(0.001, n.s));
+      dummy.rotation.set(loose * spin[i] * (1 + time * 0.16) + shock * spin[i] * 2.4, loose * spin[i] * (1.4 + time * 0.12) + shock * spin[i] * 3, 0);
+      // A wave that moves outward from the center and makes each block swell as it passes.
+      const away = Math.sqrt(n.x * n.x + n.y * n.y + n.z * n.z) - front;
+      dummy.scale.setScalar(Math.max(0.001, n.s * (1 + 0.34 * Math.exp(-away * away * 7))));
       dummy.updateMatrix();
       blocks.setMatrixAt(i, dummy.matrix);
     }
@@ -227,6 +257,18 @@ export function createScene({ canvas, low, still }: Options) {
     pose.tiltX += ((target.formation === "layers" ? 0.52 : 0.3) - pose.tiltX) * ease;
     pointer.sx += (pointer.x - pointer.sx) * (snap ? 1 : 1 - Math.exp(-dt * 3));
     pointer.sy += (pointer.y - pointer.sy) * (snap ? 1 : 1 - Math.exp(-dt * 3));
+
+    scroll.now += (scroll.goal - scroll.now) * (snap ? 1 : 1 - Math.exp(-dt * 4));
+    comets.forEach((points, k) => {
+      const { half, comets: n, speed } = ringPaths[k];
+      const at = points.geometry.attributes.position;
+      for (let i = 0; i < n * tailLength; i++) {
+        const back = (i % tailLength) * 0.0065 * Math.sign(speed);
+        const [x, y] = roundedSquare(time * speed + Math.floor(i / tailLength) / n - back, half, half * 0.6);
+        at.setXYZ(i, x, y, 0);
+      }
+      at.needsUpdate = true;
+    });
 
     for (let i = 0; i < pairs; i++) {
       const [a, b] = linkIndex[i];
@@ -252,11 +294,12 @@ export function createScene({ canvas, low, still }: Options) {
     const viewH = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
     root.position.set(pose.x * viewH * aspect * 0.5, pose.y * viewH * 0.5, 0);
     root.scale.setScalar(pose.scale);
-    root.rotation.set(pose.tiltX + pointer.sy * 0.16, time * 0.12 + 0.6 + pointer.sx * 0.3, 0);
+    root.rotation.set(pose.tiltX + pointer.sy * 0.16, time * 0.12 + 0.6 + pointer.sx * 0.3 + scroll.now * 0.0011, 0);
     rings[0].rotation.set(0.3 + time * 0.16, time * 0.22, 0.2);
     rings[1].rotation.set(1.1, time * -0.14, 0.5 + time * 0.1);
     rings[2].rotation.set(time * 0.08, 0.7 + time * 0.1, 0.8);
-    rings.forEach((r) => r.scale.setScalar(pose.ringAlpha));
+    rings.forEach((r, k) => r.scale.setScalar(pose.ringAlpha * (1 + shock * (0.2 + k * 0.12))));
+    heart.intensity = 26 + Math.sin(time * 1.3) * 7 + shock * 40;
     heart.position.copy(root.position);
     dust.rotation.y = time * 0.012 + pointer.sx * 0.05;
     dust.position.y = pointer.sy * -0.15;
@@ -297,6 +340,14 @@ export function createScene({ canvas, low, still }: Options) {
     setPointer(x: number, y: number) {
       pointer.x = x;
       pointer.y = y;
+    },
+    /** Turns the shape a little as the page scrolls. */
+    setScroll(y: number) {
+      scroll.goal = y;
+    },
+    /** Pushes the blocks apart. They pull back together on their own. */
+    burst() {
+      if (running) shock = 1;
     },
     start() {
       if (still || running) return;

@@ -33,8 +33,8 @@ export default function CareersPage() {
           </div>
           <p className="mt-4 text-slate">Stock photos, not our office.</p>
           <dl className="mt-12 grid gap-10 md:grid-cols-3">
-            {culture.map((c) => (
-              <div key={c.title} className="border-t-2 border-navy pt-5">
+            {culture.map((c, i) => (
+              <div key={c.title} className="line-grow pt-5" style={{ "--i": i } as React.CSSProperties}>
                 <dt className="h2 font-bold text-navy">{c.title}</dt>
                 <dd className="mt-3 text-slate">{c.text}</dd>
               </div>
@@ -44,8 +44,8 @@ export default function CareersPage() {
       </section>
       <section id="roles" className="sheet sheet-mist mt-3">
         <div className="wrap py-20 lg:py-28">
-          <h2 className="h1 text-navy">Open roles</h2>
-          <div className="mt-10">
+          <h2 className="h1 reveal text-navy">Open roles</h2>
+          <div className="reveal mt-10">
             {jobs.length === 0 ? (
               <EmptyState headingLevel={3} title="No open roles right now" text={`You can still send your resume to ${site.email}. Tell us what kind of work you want to do.`}>
                 <ButtonLink href={`mailto:${site.email}?subject=${encodeURIComponent("Resume for future roles")}`}>Email your resume</ButtonLink>

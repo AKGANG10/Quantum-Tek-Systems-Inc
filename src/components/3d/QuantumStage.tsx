@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { MOTION_EVENT, motionOff } from "@/lib/motion";
 import type { Formation } from "./formations";
 import type { QuantumScene, StageTarget } from "./scene";
 import { StageFallback } from "./StageFallback";
@@ -58,6 +59,8 @@ export function QuantumStage() {
           if (e.pointerType === "mouse") scene.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
         };
         const onVisibility = () => syncRef.current();
+        const onScroll = () => scene.setScroll(window.scrollY);
+        const onLeave = () => scene.burst();
         const onLost = (e: Event) => {
           e.preventDefault();
           scene.stop();
@@ -65,8 +68,12 @@ export function QuantumStage() {
         };
         window.addEventListener("resize", resize);
         window.addEventListener("pointermove", onPointer, { passive: true });
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("qt-leave", onLeave);
+        window.addEventListener(MOTION_EVENT, onVisibility);
         document.addEventListener("visibilitychange", onVisibility);
         canvas.addEventListener("webglcontextlost", onLost);
+        onScroll();
         resize();
         scene.jump();
         setReady(true);
@@ -74,6 +81,9 @@ export function QuantumStage() {
         cleanup = () => {
           window.removeEventListener("resize", resize);
           window.removeEventListener("pointermove", onPointer);
+          window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("qt-leave", onLeave);
+          window.removeEventListener(MOTION_EVENT, onVisibility);
           document.removeEventListener("visibilitychange", onVisibility);
           canvas.removeEventListener("webglcontextlost", onLost);
           scene.dispose();
@@ -111,8 +121,11 @@ export function QuantumStage() {
         scene.setTarget(t);
         wrap.style.opacity = String(t.dim);
       }
-      if (visible.size && !document.hidden) scene.start();
-      else scene.stop();
+      if (visible.size && !document.hidden && !motionOff()) scene.start();
+      else {
+        scene.stop();
+        if (motionOff()) scene.jump();
+      }
     };
     syncRef.current = sync;
 

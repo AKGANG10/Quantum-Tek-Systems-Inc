@@ -3,7 +3,6 @@ export const site = {
   name: "Quantum Tek Systems Inc",
   shortName: "Quantum Tek Systems",
   business: "IT services and consulting",
-  contactName: "Chaturya",
   email: "hr@quantumteksystems.com",
   phone: { display: "+1 409 223 8024", href: "tel:+14092238024" },
   address: {

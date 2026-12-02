@@ -1,5 +1,7 @@
 import { QuantumStage } from "../3d/QuantumStage";
+import { PageCurtain } from "../motion/PageCurtain";
 import { PointerFX } from "../motion/PointerFX";
+import { ScrollFX } from "../motion/ScrollFX";
 import { Navbar } from "../navigation/Navbar";
 import { Footer } from "./Footer";
 
@@ -19,6 +21,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <div className="relative z-10">
         <Footer />
       </div>
+      <PageCurtain />
+      <ScrollFX />
       <PointerFX />
     </>
   );

@@ -21,7 +21,7 @@ export default function TechnologyPage() {
 
       <section id="map" data-stage="network" data-stage-dim="0.18" data-stage-dims="0.15" className="scene">
         <div className="wrap pb-24 lg:pb-36">
-          <h2 className="h1 max-w-3xl text-white">Technology map</h2>
+          <h2 className="h1 reveal max-w-3xl text-white">Technology map</h2>
           <p className="lead measure mt-5 mb-10 text-fog">Choose a part to see what it does and what it works with.</p>
           <TechnologyConstellation />
         </div>
@@ -46,8 +46,8 @@ export default function TechnologyPage() {
             </div>
           </div>
           <div className="mt-16 grid gap-x-12 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {techGroups.map((g) => (
-              <section key={g.id} aria-labelledby={`tech-${g.id}`} className="border-t-2 border-navy pt-5">
+            {techGroups.map((g, i) => (
+              <section key={g.id} aria-labelledby={`tech-${g.id}`} className="line-grow pt-5" style={{ "--i": i % 3 } as React.CSSProperties}>
                 <h3 id={`tech-${g.id}`} className="h2 text-navy">
                   {g.name}
                 </h3>

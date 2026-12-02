@@ -111,7 +111,7 @@ function view(slug: ModuleSlug) {
       return (
         <div className="grid grid-cols-1 gap-5">
           <Panel title="Company details" note="Edit in src/data/site.ts.">
-            <DataTable caption="Company details" head={["Setting", "Value"]} rows={[["Name", site.name], ["Website", siteUrl], ["Contact", site.contactName], ["Email", site.email], ["Phone", site.phone.display], ["Address", `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`]]} />
+            <DataTable caption="Company details" head={["Setting", "Value"]} rows={[["Name", site.name], ["Website", siteUrl], ["Email", site.email], ["Phone", site.phone.display], ["Address", `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`]]} />
           </Panel>
           <Panel title="Email settings" note="Set in .env.local or with your hosting provider. Values are never shown here.">
             <DataTable caption="Email settings" head={["Setting", "Status"]} rows={env.map((e) => [e, missing.includes(e) ? <Status key="s" look="todo">Missing</Status> : <Status key="s" look="ok">Filled in</Status>])} />

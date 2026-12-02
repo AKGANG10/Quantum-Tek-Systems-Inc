@@ -17,6 +17,7 @@ export default function AccessibilityPage() {
             "You can use every page and menu with a keyboard.",
             "The 3D artwork is hidden from screen readers, because the text says the same thing.",
             "If your device asks for less motion, moving effects are turned off.",
+            "The \"Pause motion\" button at the bottom of every page stops moving effects.",
             "Form errors are written in words and linked to the right field.",
             "The website still works if 3D graphics are not available.",
           ],

@@ -12,7 +12,7 @@ const list = (items: (typeof photos)[keyof typeof photos][] | (typeof clips)[key
           {i.credit.title}
         </a>
         <p className="text-slate">
-          {i.credit.author}. {i.credit.license}.{"note" in i.credit ? ` ${i.credit.note}.` : ""}
+          {i.credit.license}.{"note" in i.credit ? ` ${i.credit.note}.` : ""}
         </p>
       </li>
     ))}

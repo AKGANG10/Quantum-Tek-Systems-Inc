@@ -1,12 +1,16 @@
+import { SignalField } from "@/components/art/SignalField";
+import { SplitText } from "@/components/motion/SplitText";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { IndustryPicker } from "@/components/sections/IndustryPicker";
 import { ProcessStory } from "@/components/sections/ProcessStory";
 import { ServiceIndex } from "@/components/sections/ServiceIndex";
+import { ServiceRibbon } from "@/components/sections/ServiceRibbon";
 import { StackExplorer } from "@/components/sections/StackExplorer";
 import { Art } from "@/components/ui/Art";
 import { ButtonLink } from "@/components/ui/Button";
 import { Clip } from "@/components/ui/Clip";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { caseStudies } from "@/data/content";
 import { industries } from "@/data/industries";
@@ -18,27 +22,28 @@ export const metadata = pageMeta(`${site.name} | IT services and consulting`, si
 
 const statement = "Most technology problems start the same way: systems that do not talk to each other, slow updates, and data people do not trust. We fix the parts, then connect the whole.".split(" ");
 
-const principles = [
-  { title: "Plain answers", text: "We explain choices and costs in words your whole team can follow." },
-  { title: "Security from day one", text: "We plan who can reach what before we write code." },
-  { title: "Tested as we go", text: "Each part is checked when it is built, not only at the end." },
-  { title: "Yours to keep", text: "We write down how the system works, so your team can run it." },
+const principles: { icon: IconName; title: string; text: string }[] = [
+  { icon: "plain", title: "Plain answers", text: "We explain choices and costs in words your whole team can follow." },
+  { icon: "lock", title: "Security from day one", text: "We plan who can reach what before we write code." },
+  { icon: "test", title: "Tested as we go", text: "Each part is checked when it is built, not only at the end." },
+  { icon: "keep", title: "Yours to keep", text: "We write down how the system works, so your team can run it." },
 ];
 
 export default function HomePage() {
   return (
     <>
       <section data-stage="core" data-stage-x="0.6" data-stage-y="0.02" data-stage-scale="1" data-stage-ys="-0.66" data-stage-scales="0.52" data-stage-dims="0.95" className="scene on-dark flex min-h-svh flex-col">
-        <div className="wrap flex flex-1 items-start pt-32 pb-[42svh] sm:pt-40 lg:items-center lg:pt-32 lg:pb-16">
+        <SignalField />
+        <div className="wrap relative flex flex-1 items-start pt-32 pb-[42svh] sm:pt-40 lg:items-center lg:pt-32 lg:pb-16">
           <div className="lg:max-w-[62%]">
             <p className="rise text-lg font-semibold text-sky">{site.business}</p>
-            <h1 className="display rise mt-5" style={{ "--i": 1 } as React.CSSProperties}>
-              We engineer the digital systems behind what’s next.
+            <h1 className="display mt-5">
+              <SplitText text="We engineer the digital systems behind what’s next." from={1} />
             </h1>
-            <p className="lead rise measure mt-7 text-fog" style={{ "--i": 2 } as React.CSSProperties}>
+            <p className="lead rise measure mt-7 text-fog" style={{ "--i": 6 } as React.CSSProperties}>
               {site.name} helps organizations plan, build, and update the technology they run on.
             </p>
-            <div className="rise mt-9 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
+            <div className="rise mt-9 flex flex-wrap gap-3" style={{ "--i": 8 } as React.CSSProperties}>
               <ButtonLink href="/contact?type=consultation" arrow magnetic>
                 Talk to Quantum Tek
               </ButtonLink>
@@ -54,10 +59,13 @@ export default function HomePage() {
         <div className="wrap py-24 lg:py-44">
           <p className="ignite max-w-5xl text-[clamp(1.8rem,1.1rem+3vw,3.6rem)] leading-[1.14] font-bold tracking-[-0.035em]">
             {statement.map((word, i) => (
-              <span key={i}>{word} </span>
+              <span key={i} style={{ "--i": i } as React.CSSProperties}>
+                {word}{" "}
+              </span>
             ))}
           </p>
         </div>
+        <ServiceRibbon />
       </section>
 
       <section className="sheet">
@@ -116,14 +124,19 @@ export default function HomePage() {
         <div className="wrap py-20 lg:py-32">
           <h2 className="h1 reveal max-w-3xl text-navy">How we work with you</h2>
           <dl className="mt-12 grid gap-x-16 gap-y-10 sm:grid-cols-2 lg:mt-16">
-            {principles.map((p) => (
-              <div key={p.title} className="border-t-2 border-navy pt-5">
-                <dt className="h2 font-bold text-navy">{p.title}</dt>
+            {principles.map((p, i) => (
+              <div key={p.title} className="line-grow pt-7" style={{ "--i": i % 2 } as React.CSSProperties}>
+                <dt className="h2 font-bold text-navy">
+                  <span className="icon-tile icon-draw mb-5 size-14">
+                    <Icon name={p.icon} />
+                  </span>
+                  {p.title}
+                </dt>
                 <dd className="mt-3 max-w-md text-slate">{p.text}</dd>
               </div>
             ))}
           </dl>
-          <div className="mt-20 lg:mt-28">
+          <div className="reveal mt-20 lg:mt-28">
             {caseStudies.length === 0 ? (
               <EmptyState title="No case studies yet" text="We only publish work after a client agrees to share it. Until then, ask us about experience that fits your project.">
                 <ButtonLink href="/contact?type=project" variant="outline">
