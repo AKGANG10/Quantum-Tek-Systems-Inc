@@ -34,7 +34,7 @@ export const services: Service[] = [
     approach:
       "We start with the job people need to get done. We build the smallest version that does it, put it in front of real users, and improve it from there.",
     capabilities: [
-      { name: "Web applications", detail: "Browser-based tools for customers or staff." },
+      { name: "Web applications", detail: "Browser-based tools for your customers or your team." },
       { name: "Mobile applications", detail: "Apps for phones and tablets." },
       { name: "APIs and integrations", detail: "Connections that let your systems share data." },
       { name: "Internal tools", detail: "Screens that replace spreadsheets and manual steps." },
@@ -116,7 +116,7 @@ export const services: Service[] = [
     problem: {
       title: "You want to use AI, but not blindly",
       signs: [
-        "Staff spend hours sorting documents, emails, or tickets.",
+        "People spend hours sorting documents, emails, or tickets by hand.",
         "AI trials look good in demos but never reach daily use.",
         "No one is sure how to check the answers.",
       ],
@@ -266,7 +266,7 @@ export const services: Service[] = [
     problem: {
       title: "You are not sure what is exposed",
       signs: [
-        "Former staff may still have access.",
+        "People who have left may still have access.",
         "Security questions from customers are hard to answer.",
         "There is no clear plan for a breach.",
       ],

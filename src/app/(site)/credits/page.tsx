@@ -27,7 +27,7 @@ export default function CreditsPage() {
       sections={[
         { title: "Photos", children: list(Object.values(photos)) },
         { title: "Clips", children: list(Object.values(clips)) },
-        { title: "Please note", text: "These photos and clips set the scene. They do not show our staff, offices, or clients. NASA and the other sources do not endorse us." },
+        { title: "Please note", text: "These photos and clips set the scene. They do not show our team, offices, or clients. NASA and the other sources do not endorse us." },
         { title: "Artwork", text: "The drawings and 3D scenes were made for this website." },
       ]}
     />
